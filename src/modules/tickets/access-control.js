@@ -19,6 +19,7 @@ export function patchedTicketRead(db, ticketId, actor) {
 
 // The Red baseline intentionally exposes the vulnerable handler.
 export function readTicket(db, ticketId, actor) {
-  return vulnerableTicketRead(db, ticketId);
+return patchedTicketRead(db, ticketId, actor);
+
 }
 

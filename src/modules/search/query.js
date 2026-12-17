@@ -21,5 +21,5 @@ export function patchedSearch(db, rawQuery) {
 
 // The Red baseline intentionally exposes the vulnerable handler.
 export function searchAssets(db, rawQuery) {
-  return vulnerableSearch(db, rawQuery);
+  return patchedSearch(db, rawQuery);
 }

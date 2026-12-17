@@ -21,5 +21,5 @@ export function patchedOperationsSummary(db, actor) {
 
 // The Red baseline intentionally exposes the unguarded summary.
 export function operationsSummary(db, actor) {
-  return baselineOperationsSummary(db);
+  return patchedOperationsSummary(db, actor);
 }
