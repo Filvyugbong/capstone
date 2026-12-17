@@ -1,5 +1,9 @@
 # Student-guide source report: Meridian Operations Desk
 
+> Historical inspection report. For the current `red-baseline` workflow, separate-laptop handoff,
+> and student test instructions, follow [`student-guide.md`](./student-guide.md). This report
+> predates the shared baseline branch and should not override that guide.
+
 **Inspection scope:** Read-only review of the current code, configuration, tests, and existing documentation on 12 December 2026. No repository files were changed during that inspection. No external-system requests were made.  
 **Status labels:** **Verified from source** means the current code implements it; **Verified by running** means it was run during inspection; **Described in existing documentation only** means the docs say it works but it was not rerun; **Not found / needs instructor confirmation** means the feature is absent or unsettled.
 

@@ -1,72 +1,117 @@
 # Student Guide
 
-The instructor will provide the `red-baseline` branch for all five groups. It is intentionally
-vulnerable and is for the supervised local lab only. Do not merge it into `main` or run it on a
-public network.
+The `red-baseline` branch is the intentionally vulnerable starting point for all five groups.
+Use it only for this supervised local exercise; never merge it into `main` or expose it to a
+public network. If you have already made progress on `main`, you may continue with that copy,
+but its results may differ because the intended vulnerable baseline is on `red-baseline`.
 
-Run commands from the repository root. Each student runs a separate local copy, even when both
-members use the same group ID. `CAP-03` labels the instance; it does not connect one student's
-computer to the other's.
+## 1. Setup (Red and Blue)
 
-## Setup
+Each student uses a separate laptop and local copy. Same group IDs do not connect the apps or
+share accounts, findings, or events.
 
-1. Use the instructor-provided repository and check out the `red-baseline` branch.
-2. Install Node.js 24.20.0 and pnpm 12.3.4, then run `pnpm install --frozen-lockfile`.
-3. Provision your local instance with your group's ID, for example:
-   `pnpm lab:provision -- --instance CAP-03`.
-4. Use the generated credentials for your assigned role. Do not share passwords.
-5. Start your local server, for example:
-   `pnpm start -- --instance CAP-03 --port 3103 --bind 127.0.0.1`.
-6. Open `http://127.0.0.1:3103` and confirm your group ID. Red and Blue use their own computers
-   and their own local data.
+Clone into a new folder:
 
-## Red: test and hand off findings
+```text
+git clone --branch red-baseline https://github.com/travis-wayne/capstone.git meridian-red-baseline
+cd meridian-red-baseline
+corepack enable
+corepack prepare pnpm@12.3.4 --activate
+pnpm install --frozen-lockfile
+pnpm lab:provision -- --instance CAP-03
+pnpm start -- --instance CAP-03 --port 3103 --bind 127.0.0.1
+```
 
-Sign in as `red1` and use only your own group's localhost app and synthetic records:
+Replace `03` with your group number in both the instance ID and port. Use the passwords printed
+by provisioning for your assigned role; they are shown once. Open `http://127.0.0.1:3103`
+(with your assigned port). Red's events and findings will not appear on Blue's laptop.
 
-1. **Ticket ownership:** compare `/api/tickets/101` (your normal control) with
-   `/api/tickets/102` (another synthetic owner's ticket). In this baseline, both should return
-   HTTP 200.
-2. **Asset search:** search for `Notebook` (two normal matches), then use the instructor-approved
-   boundary test `' OR 1=1 --` in the Search UI. The baseline query should return all three
-   synthetic assets.
-3. **Operations authorization:** request `/api/operations/summary` as Red. In this baseline, it
-   returns the synthetic summary.
-4. Submit findings in the local app if desired. Record the route/input, response, evidence, and
-   local finding/event IDs. IDs and events are not shared with Blue's database.
-5. Send Blue a written handoff with reproduction steps, expected/actual results, and sanitized
-   evidence. Do not include passwords, cookies, tokens, or full request headers.
+## 2. Red: test and hand off
 
-Red tests the running lab and reports results; Red should not edit the challenge source to
-introduce vulnerabilities.
+Sign in as `red1` and capture a screenshot of each result. Test only your own local app and its
+synthetic records:
 
-## Blue: review, fix, and verify
+| Challenge | Test | Expected on `red-baseline` |
+|---|---|---|
+| Ticket | Open `/api/tickets/101`, then `/api/tickets/102` | Both return a ticket, although `102` belongs to another synthetic user |
+| Search | Search `Notebook`, then `' OR 1=1 --` on Search | Two results, then all three synthetic assets |
+| Operations | On Operations, select **Run operations summary test** | The synthetic summary appears |
 
-1. Ask Red for the handoff; Blue's separate Blue-alerts page cannot display Red's local events.
-2. Create a group-specific fix branch from `red-baseline`, such as `cap-03/blue-fix`.
-3. Review and fix the live functions:
-   - Ticket ownership: `src/modules/tickets/access-control.js` (`readTicket`)
-   - Search: `src/modules/search/query.js` (`searchAssets`)
-   - Operations role check: `src/modules/operations/summary.js` (`operationsSummary`)
-4. Update the integration assertions to verify the patched behavior. Run `pnpm check`,
-   `pnpm test:remediation`, and `pnpm test`. Restart your local server, sign in as Blue, and run
-   **Run Blue checks**.
-5. Share the fix branch/PR and check results with Red. Do not push to `main`.
+More than five searches in 30 seconds triggers a rate limit; wait and retry. Record each result
+on the Findings page if useful, then send Blue a written handoff with the route/input,
+expected and actual results, screenshots, and finding IDs if recorded. Never include passwords,
+cookies, or tokens.
 
-Blue's alerts, check runs, and finding statuses are local. They do not update Red's local
-finding or show Red's events. Record the handoff, acknowledgement, Blue check result, and
-retest in the agreed class worksheet or private channel rather than assuming app state has
-synchronized.
+Red tests and documents the running baseline; do not edit source to introduce vulnerabilities.
 
-## Red retest and completion
+## 3. Blue: prepare and fix
 
-Red pulls Blue's fix branch and repeats the same tests. Expected results: ticket `101` returns
-HTTP 200 and ticket `102` is denied; ordinary `Notebook` search returns two rows and the boundary
-test returns zero; Red receives HTTP 403 for the Operations summary. The instructor control
-should still work.
+While Red tests, Blue can sign in as `blue1`, open **Blue alerts**, and run **Run Blue checks**.
+The baseline should show **3 of 6 passed**. Capture this as before evidence. Blue's alerts cannot
+show Red's local events, so wait for Red's handoff. If no handoff arrives, tell the instructor;
+then reproduce the three approved tests in Blue's own local copy and note that in the report.
 
-Red sends Blue and the instructor the retest results and positive controls. Because the copies
-have separate databases, the app cannot synchronize or verify the complete Red-to-Blue workflow
-across computers. The app's "fixed" retest gate also expects a passing Blue check in the same
-database, which is unavailable across separate copies. Use the shared class record for final
-evidence; never exchange database files or credentials.
+Create a group-specific branch from `red-baseline`, for example:
+
+```text
+git switch -c cap-03/blue-fix
+```
+
+Fix the live functions:
+
+| File | Function | Required behavior |
+|---|---|---|
+| `src/modules/tickets/access-control.js` | `readTicket` | Red can read only Red's own tickets |
+| `src/modules/search/query.js` | `searchAssets` | Search text is treated as data, not query syntax |
+| `src/modules/operations/summary.js` | `operationsSummary` | Only the Instructor can read the summary |
+
+Save changes, stop and restart the server, sign in as Blue, then run **Run Blue checks**. Blue
+needs **6 of 6 passed**. Capture that result, then run:
+
+```text
+pnpm check
+pnpm test:remediation
+```
+
+Do **not** run `pnpm test`: its integration test expects the vulnerable baseline and removes
+`data/CAP-01`. The remediation unit tests can pass before the live fixes, so the app's **6 of 6**
+Blue checks are the key proof.
+
+Fork the repository on GitHub, push the group branch to your fork, and send Red the branch link,
+the changed files, and a short explanation of each fix. No pull request is required. Never push
+to `main` or `red-baseline`.
+
+## 4. Red: retest
+
+After Blue shares the fix branch, stop Red's server and fetch the branch from Blue's fork:
+
+```text
+git remote add blue https://github.com/BLUE-USERNAME/capstone.git
+git fetch blue
+git switch --track blue/cap-03/blue-fix
+pnpm start -- --instance CAP-03 --port 3103 --bind 127.0.0.1
+```
+
+Sign in as `red1` and repeat the same tests. Expected fixed results:
+
+- Ticket `101` still opens; ticket `102` is Forbidden.
+- `Notebook` still returns two results; `' OR 1=1 --` returns zero.
+- Red is Forbidden from the Operations summary.
+
+Screenshot each result and send the retest to Blue and the instructor. Do not use the app's
+**Record retest** form: Blue's passing check is in Blue's separate local database, so Red's copy
+cannot satisfy that form's in-database check.
+
+## Completion evidence
+
+Keep Red's handoff screenshots, Blue's 3-of-6 and 6-of-6 screenshots, the fix branch link and
+explanations, and Red's retest screenshots for the report and slides. Track completion in the
+shared class record; do not exchange database files or credentials.
+
+## Troubleshooting
+
+- Lost password: provision your local instance again, then restart the server.
+- Port in use: stop your other server or choose another port.
+- Git requests your identity: configure `git config user.name` and `git config user.email`.
+- Windows refuses `corepack enable`: run that command in an elevated PowerShell window.
+- Always test only your own local app and never push to `main` or `red-baseline`.

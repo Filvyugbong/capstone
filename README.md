@@ -25,7 +25,8 @@ project commands from the repository root. There is no nested `capstone/` direct
 ### Windows PowerShell
 
 ```powershell
-Set-Location C:\path\to\travis-wayne\capstone
+git clone --branch red-baseline https://github.com/travis-wayne/capstone.git meridian-red-baseline
+Set-Location .\meridian-red-baseline
 corepack enable
 corepack prepare pnpm@12.3.4 --activate
 pnpm install --frozen-lockfile
@@ -34,7 +35,8 @@ pnpm install --frozen-lockfile
 ### Kali/Linux
 
 ```bash
-cd /path/to/travis-wayne/capstone
+git clone --branch red-baseline https://github.com/travis-wayne/capstone.git meridian-red-baseline
+cd meridian-red-baseline
 corepack enable
 corepack prepare pnpm@12.3.4 --activate
 pnpm install --frozen-lockfile
@@ -42,14 +44,15 @@ pnpm install --frozen-lockfile
 
 ## Provision and start
 
-Provision a pair instance once:
+Provision your local group instance once per student copy:
 
 ```text
 pnpm lab:provision -- --instance CAP-01
 ```
 
-Each student provisions their own local copy once. The command prints fresh Red, Blue, and
-Instructor passwords once and writes only password hashes to
+Each student provisions their own local copy once. Replace `CAP-01` with your group ID
+(`CAP-01` through `CAP-05`) and use the matching port (3101 through 3105). The command prints
+fresh Red, Blue, and Instructor passwords once and writes only password hashes to
 `data/CAP-01/accounts.json`. Passwords and databases are local to that copy; do not share them.
 
 Start the instance:
@@ -91,17 +94,25 @@ guidance. The first hint does not reveal the full fix.
 
 ## Blue workflow
 
-Blue uses Red's written handoff, then edits the live source:
+Blue starts with **3 of 6** Blue checks passing on the baseline, receives Red's written handoff,
+then edits the live source:
 
 - Ticket: `src/modules/tickets/access-control.js`
 - Search: `src/modules/search/query.js`
 - Operations: `src/modules/operations/summary.js`
 
 Stop and restart the server after editing, then run **Run Blue checks**. The runner calls the
-same live challenge functions used by the routes. Blue alerts, checks, and finding statuses are
-local to each database; they do not contain Red's events or update Red's finding state when
-students run separate copies. Track handoff, check results, and retest in the shared class
-worksheet or private channel.
+same live challenge functions used by the routes. Blue should capture 6 of 6 passing checks,
+then run `pnpm check` and `pnpm test:remediation`. Share the group fix branch from a fork; no
+pull request is needed. Never push to `main` or `red-baseline`.
+
+Do not run `pnpm test` as a student: its integration test expects the vulnerable baseline and
+removes `data/CAP-01`. The remediation unit tests can pass before the live fixes, so the app's
+6-of-6 Blue checks are the key proof.
+
+Blue alerts, checks, and finding statuses are local to each database; they do not contain Red's
+events or update Red's finding state when students run separate copies. Track handoff, check
+results, and retest in the shared class worksheet or private channel.
 
 ## Reset
 
@@ -121,6 +132,9 @@ The reset removes only the named instance database. Account setup remains for th
 The Blue UI also provides a preview and confirmation flow for the current instance.
 
 ## Scripts
+
+The full test scripts are provided for maintainers; students should follow the Blue workflow
+above and must not run `pnpm test`.
 
 ```text
 pnpm check

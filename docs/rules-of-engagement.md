@@ -4,6 +4,8 @@
 - Use fictional accounts and data only. Do not scan, enumerate, or interact with outside hosts.
 - Allowed: normal sign-in, the approved ticket route, fixed asset search, operations summary test, finding handoff,
   Blue acknowledgement, and the original negative/positive retest.
+- For remote pairs using separate local copies, Red must send a sanitized written handoff; Blue
+  will not receive Red's local alerts or findings.
 - Prohibited: arbitrary SQL, file access, shell commands, destructive data actions, credential
   theft, persistence, public-target activity, or other pairs' instances.
 - Stop immediately on unexpected real data, a network error, or uncertainty about scope.

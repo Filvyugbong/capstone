@@ -30,7 +30,9 @@ prove SQL injection or repair the vulnerable query.
 
 ## SSE disconnect
 
-Use the refreshable timeline. Check that the browser uses the same instance and Blue role.
+For this remote exercise, separate student laptops do not share events; Red must send Blue a
+written handoff. If Red and Blue are intentionally using the same local process, use the
+refreshable timeline and verify the browser is signed in as Blue on the correct instance.
 
 ## Reset recovery
 
