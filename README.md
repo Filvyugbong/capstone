@@ -3,6 +3,13 @@
 A supervised, local Week 1-4 Purple-Team capstone application using synthetic records only.
 It deliberately contains three isolated teaching challenges and must not be deployed publicly.
 
+## Red baseline branch
+
+The `red-baseline` branch is the intentionally vulnerable starting point for all five groups.
+Use it only for the supervised local lab; keep `main` patched and do not merge this branch into
+`main`. Each student runs a separate loopback-only copy, so findings and event logs do not
+synchronize between Red and Blue. Exchange sanitized findings and retest evidence out of band.
+
 ## Prerequisites
 
 - Windows 11 PowerShell or Kali/Linux
@@ -12,7 +19,8 @@ It deliberately contains three isolated teaching challenges and must not be depl
 
 ## Clone and install
 
-Run all project commands from the repository root. There is no nested `capstone/` directory.
+Use the instructor-provided repository and check out `red-baseline` before the exercise. Run all
+project commands from the repository root. There is no nested `capstone/` directory.
 
 ### Windows PowerShell
 
@@ -40,9 +48,9 @@ Provision a pair instance once:
 pnpm lab:provision -- --instance CAP-01
 ```
 
-The command prints fresh Red, Blue, and Instructor passwords once. It writes only password
-hashes to `data/CAP-01/accounts.json`. Distribute the passwords locally through a private
-classroom channel.
+Each student provisions their own local copy once. The command prints fresh Red, Blue, and
+Instructor passwords once and writes only password hashes to
+`data/CAP-01/accounts.json`. Passwords and databases are local to that copy; do not share them.
 
 Start the instance:
 
@@ -64,9 +72,10 @@ pnpm start -- --instance CAP-04 --port 3104 --bind 127.0.0.1
 pnpm start -- --instance CAP-05 --port 3105 --bind 127.0.0.1
 ```
 
-Every pair must use one process and the same instance ID. The app is loopback-only; separate
-laptops cannot reach `127.0.0.1` on the instructor host unless an external LAN feature is
-explicitly implemented and approved.
+Those five-process commands are for five instances on one computer. For this remote exercise,
+each student starts only their own group instance on their own computer; Red and Blue can use
+the same group ID and port on separate computers, but they will have separate databases and
+events. The app is loopback-only, so one student's computer cannot reach the other's server.
 
 ## Three Red challenges
 
@@ -82,15 +91,17 @@ guidance. The first hint does not reveal the full fix.
 
 ## Blue workflow
 
-Blue signs in, opens Blue alerts, acknowledges findings, and edits the live source:
+Blue uses Red's written handoff, then edits the live source:
 
 - Ticket: `src/modules/tickets/access-control.js`
 - Search: `src/modules/search/query.js`
 - Operations: `src/modules/operations/summary.js`
 
-Stop and restart the server after editing. Open Blue alerts and run **Run Blue checks**.
-The runner calls the same live challenge functions used by the routes. Passing checks moves
-findings to `Ready for Red retest`; Red retest determines `Verified`.
+Stop and restart the server after editing, then run **Run Blue checks**. The runner calls the
+same live challenge functions used by the routes. Blue alerts, checks, and finding statuses are
+local to each database; they do not contain Red's events or update Red's finding state when
+students run separate copies. Track handoff, check results, and retest in the shared class
+worksheet or private channel.
 
 ## Reset
 

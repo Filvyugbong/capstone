@@ -19,7 +19,7 @@ export function patchedOperationsSummary(db, actor) {
   };
 }
 
-// Blue's live source-edit target. The route and Blue checks both call this export.
+// The Red baseline intentionally exposes the unguarded summary.
 export function operationsSummary(db, actor) {
-  return patchedOperationsSummary(db, actor);
+  return baselineOperationsSummary(db);
 }

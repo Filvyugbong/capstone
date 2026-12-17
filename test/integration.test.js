@@ -11,7 +11,7 @@ function hashPassword(password) {
   return `scrypt$${salt}$${digest}`;
 }
 
-test("server health, login, patch, and role boundaries work", async () => {
+test("server exposes the three bounded Red baseline challenges", async () => {
   const instanceDir = path.resolve("data", "CAP-01");
   fs.mkdirSync(instanceDir, { recursive: true });
   fs.writeFileSync(path.join(instanceDir, "accounts.json"), JSON.stringify({
@@ -44,14 +44,15 @@ test("server health, login, patch, and role boundaries work", async () => {
     const own = await fetch(`${base}/api/tickets/101`, { headers: { Cookie: cookie } });
     assert.equal(own.status, 200);
 
-    const deniedCrossOwner = await fetch(`${base}/api/tickets/102`, { headers: { Cookie: cookie } });
-    assert.equal(deniedCrossOwner.status, 403);
+    const crossOwner = await fetch(`${base}/api/tickets/102`, { headers: { Cookie: cookie } });
+    assert.equal(crossOwner.status, 200);
+    assert.equal((await crossOwner.json()).id, 102);
 
     const redEvents = await fetch(`${base}/api/blue/events`, { headers: { Cookie: cookie } });
     assert.equal(redEvents.status, 403);
 
     const redOperations = await fetch(`${base}/api/operations/summary`, { headers: { Cookie: cookie } });
-    assert.equal(redOperations.status, 403);
+    assert.equal(redOperations.status, 200);
 
     await fetch(`${base}/api/tickets/102`, { headers: { Cookie: cookie } });
     const blueLogin = await fetch(`${base}/api/session/login`, {
@@ -75,9 +76,9 @@ test("server health, login, patch, and role boundaries work", async () => {
     const eventsResponse = await fetch(`${base}/api/blue/events`, { headers: { Cookie: blueCookie } });
     assert.equal(eventsResponse.status, 200);
     const events = await eventsResponse.json();
-    assert.ok(events.some(event => event.category === "AUTHORIZATION_DENIED"));
+    assert.ok(events.some(event => event.category === "CROSS_OWNER_TICKET_READ"));
 
-    const eventId = events.find(event => event.category === "AUTHORIZATION_DENIED").id;
+    const eventId = events.find(event => event.category === "CROSS_OWNER_TICKET_READ").id;
     const acknowledge = await fetch(`${base}/api/blue/events/${eventId}/acknowledge`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Cookie: blueCookie },
@@ -92,7 +93,7 @@ test("server health, login, patch, and role boundaries work", async () => {
     });
     assert.equal(blueCheck.status, 200);
     const blueCheckBody = await blueCheck.json();
-    assert.equal(blueCheckBody.status, "passed");
+    assert.equal(blueCheckBody.status, "failed");
 
     const checkHistory = await fetch(`${base}/api/blue/checks`, { headers: { Cookie: blueCookie } });
     assert.equal(checkHistory.status, 200);
@@ -122,14 +123,26 @@ test("server health, login, patch, and role boundaries work", async () => {
     assert.equal(finding.status, 201);
     const findingBody = await finding.json();
 
-    const retest = await fetch(`${base}/api/findings/${findingBody.id}/retest`, {
+    const prematureFixedRetest = await fetch(`${base}/api/findings/${findingBody.id}/retest`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Cookie: cookie },
       body: JSON.stringify({
         result: "fixed",
-        negativeTest: "Request fake ticket 102 after Blue's source patch and receive 403.",
-        positiveControl: "Request fake ticket 101 after Blue's source patch and receive 200.",
-        evidence: "The patched route denied the unowned ticket and allowed the owned ticket."
+        negativeTest: "Request fake ticket 102 as Red.",
+        positiveControl: "Request fake ticket 101 as Red.",
+        evidence: "Baseline still exposes the other synthetic owner's ticket."
+      })
+    });
+    assert.equal(prematureFixedRetest.status, 409);
+
+    const retest = await fetch(`${base}/api/findings/${findingBody.id}/retest`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify({
+        result: "not_fixed",
+        negativeTest: "Request fake ticket 102 as Red and observe HTTP 200.",
+        positiveControl: "Request fake ticket 101 as Red and observe HTTP 200.",
+        evidence: "The baseline still returns the other synthetic owner's ticket."
       })
     });
     assert.equal(retest.status, 201);
@@ -139,9 +152,17 @@ test("server health, login, patch, and role boundaries work", async () => {
     const searchBody = await ordinary.json();
     assert.equal(searchBody.resultCount, 2);
 
-    for (let i = 0; i < 5; i += 1) {
+    const boundary = await fetch(
+      `${base}/api/search?q=${encodeURIComponent("' OR 1=1 --")}`,
+      { headers: { Cookie: cookie } }
+    );
+    assert.equal(boundary.status, 200);
+    assert.equal((await boundary.json()).resultCount, 3);
+
+    for (let i = 0; i < 4; i += 1) {
       const response = await fetch(`${base}/api/search?q=Notebook`, { headers: { Cookie: cookie } });
-      if (i < 4) assert.equal(response.status, 200);
+      if (i < 3) assert.equal(response.status, 200);
+      else assert.equal(response.status, 429);
     }
     const limited = await fetch(`${base}/api/search?q=Notebook`, { headers: { Cookie: cookie } });
     assert.equal(limited.status, 429);

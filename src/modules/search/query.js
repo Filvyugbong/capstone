@@ -19,7 +19,7 @@ export function patchedSearch(db, rawQuery) {
   return rows.length ? rows[0].values : [];
 }
 
-// Blue edits this live export; the route and Blue check runner call the same function.
+// The Red baseline intentionally exposes the vulnerable handler.
 export function searchAssets(db, rawQuery) {
-  return patchedSearch(db, rawQuery);
+  return vulnerableSearch(db, rawQuery);
 }

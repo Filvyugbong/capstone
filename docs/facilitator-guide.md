@@ -2,12 +2,12 @@
 
 ## Prepare
 
-1. Provision one process for each pair:
-   `pnpm lab:provision -- --instance CAP-01`
-   For a five-pair exercise, run `pnpm lab:provision-five`.
-2. Distribute the generated account file credentials through a secure local channel.
-3. Start each instance on a separate loopback port.
-4. Verify `GET /health` identifies the assigned instance and mode.
+1. Provide the instructor-approved `red-baseline` branch to all five groups.
+2. Each student provisions their own local group instance. Same group IDs on separate laptops
+   do not share accounts, databases, events, or findings.
+3. Keep each server bound to `127.0.0.1`; do not expose this intentionally vulnerable branch
+   to a public or shared network.
+4. Verify `GET /health` identifies the assigned group instance on each student's own computer.
 
 Example five-instance recipe:
 
@@ -19,10 +19,12 @@ pnpm start -- --instance CAP-04 --port 3104 --bind 127.0.0.1
 pnpm start -- --instance CAP-05 --port 3105 --bind 127.0.0.1
 ```
 
-## Exercise
+## Remote exercise
 
-Confirm pair roles, assign approved tests, rehearse the event stream, supervise the Blue patch,
-and have Red complete both negative and positive retest controls.
+Red sends Blue a written, sanitized finding handoff. Blue publishes a group-specific fix branch
+and shares its check results. Red pulls the fix branch and performs the retest locally. Use a
+shared class worksheet/private channel to track acknowledgements and completion: separate
+databases cannot share app alerts, findings, or retest state.
 
 ## Reset
 

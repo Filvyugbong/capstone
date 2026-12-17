@@ -20,8 +20,8 @@ async function db() {
 test("baseline ticket handler demonstrates an unowned fake ticket read", async () => {
   const database = await db();
   const result = vulnerableTicketRead(database, "102");
-  assert.equal(result[0].values.length, 1);
-  assert.equal(result[0].values[0][0], 102);
+  assert.equal(result.length, 1);
+  assert.equal(result[0][0], 102);
 });
 
 test("baseline search demonstrates a bounded SQL interpolation exercise", async () => {
